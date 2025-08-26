@@ -1,0 +1,152 @@
+"""
+Joint Risk Assessment MPC Program for Financial Institutions (Enhanced Version) - financial_joint_analysis.mpc
+Multi-bank credit risk Analysis - Secure Computing for Protecting Customer Privacy
+Three banks
+Compared with the fully enhanced version of joint_statistics.mpc
+"""
+
+from Compiler.types import sint, sfix, cint
+from Compiler.library import print_ln
+
+def main():
+    """The main function of financial risk assessment"""
+    
+    print_ln("=== Initiate the Joint Risk Assessment (MPC) program for financial institutions ===")
+    print_ln("Multi-bank credit risk Analysis - Privacy-protected Secure computing")
+    
+    # Analysis parameter Settings
+    n_banks = 3
+    customers_per_bank = 100  # 100 customer samples for each bank
+    total_customers = n_banks * customers_per_bank
+    
+    print_ln("Analysis parameters: %s banks, %s customers per bank, %s customers in total", 
+             n_banks, customers_per_bank, total_customers)
+    
+    # Data storage structure
+    credit_scores = []          # Credit score (300-850)
+    annual_incomes = []         # Annual income (thousand USD)
+    debt_ratios = []           # Debt-to-income ratio (%)
+    loan_defaults = []         # Default flag (0=normal, 1=default)
+    
+    # Read customer data from each bank
+    print_ln("Start reading customer data from all banks...")
+    
+    for bank_id in range(n_banks):
+        print_ln("Reading customer data for bank %s...", bank_id)
+        
+        for customer_id in range(customers_per_bank):
+            # Read customer data
+            credit_score = sint.get_input_from(bank_id)
+            income = sint.get_input_from(bank_id)
+            debt_ratio = sint.get_input_from(bank_id)
+            default_flag = sint.get_input_from(bank_id)
+            
+            # Store data
+            credit_scores.append(credit_score)
+            annual_incomes.append(income)
+            debt_ratios.append(debt_ratio)
+            loan_defaults.append(default_flag)
+        
+        print_ln("Finished reading data for bank %s", bank_id)
+    
+    print_ln("Finished reading customer data from all banks")
+    
+    # ============ Basic statistical analysis ============
+    print_ln("Starting basic statistical analysis...")
+    
+    # Compute average credit score
+    sum_credit = sint(0)
+    for score in credit_scores:
+        sum_credit = sum_credit + score
+    mean_credit_score = sum_credit / total_customers
+    
+    # Compute average annual income
+    sum_income = sint(0)
+    for income in annual_incomes:
+        sum_income = sum_income + income
+    mean_income = sum_income / total_customers
+    
+    # Compute average debt-to-income ratio
+    sum_debt_ratio = sint(0)
+    for ratio in debt_ratios:
+        sum_debt_ratio = sum_debt_ratio + ratio
+    mean_debt_ratio = sum_debt_ratio / total_customers
+    
+    # ============ Risk assessment analysis ============
+    print_ln("Starting risk assessment analysis...")
+    
+    # Compute overall default rate
+    sum_defaults = sint(0)
+    for default in loan_defaults:
+        sum_defaults = sum_defaults + default
+    overall_default_rate = (sum_defaults * 100) / total_customers
+    
+    # ============ Credit score stratified analysis ============
+    print_ln("Starting credit score stratified analysis...")
+    
+    # Compute default rate by credit score group
+    excellent_count = sint(0)    # 750+
+    good_count = sint(0)         # 700-749
+    fair_count = sint(0)         # 650-699
+    poor_count = sint(0)         # <650
+    
+    excellent_defaults = sint(0)
+    good_defaults = sint(0)
+    fair_defaults = sint(0)
+    poor_defaults = sint(0)
+    
+    for i in range(total_customers):
+        score = credit_scores[i]
+        default = loan_defaults[i]
+        
+        is_excellent = (score >= 750)
+        is_good = ((score >= 700) * (score < 750))
+        is_fair = ((score >= 650) * (score < 700))
+        is_poor = (score < 650)
+        
+        excellent_count = excellent_count + is_excellent
+        good_count = good_count + is_good
+        fair_count = fair_count + is_fair
+        poor_count = poor_count + is_poor
+        
+        excellent_defaults = excellent_defaults + (default * is_excellent)
+        good_defaults = good_defaults + (default * is_good)
+        fair_defaults = fair_defaults + (default * is_fair)
+        poor_defaults = poor_defaults + (default * is_poor)
+    
+    # ============ Risk early-warning indicator calculation ============
+    print_ln("Starting computation of risk early-warning indicators...")
+    
+    # High-risk customers statistics (DTI > 45% and credit score < 700)
+    high_risk_count = sint(0)
+    for i in range(total_customers):
+        is_high_risk = ((debt_ratios[i] > 45) * (credit_scores[i] < 700))
+        high_risk_count = high_risk_count + is_high_risk
+    
+    high_risk_rate = (high_risk_count * 100) / total_customers
+    
+    # Prime customers statistics (credit score > 750 and DTI < 30%)
+    premium_count = sint(0)
+    for i in range(total_customers):
+        is_premium = ((credit_scores[i] > 750) * (debt_ratios[i] < 30))
+        premium_count = premium_count + is_premium
+    
+    premium_rate = (premium_count * 100) / total_customers
+    
+    # ============ Financial risk assessment results disclosure ============
+    print_ln("=== FINANCIAL_DISCLOSURE ===")
+    print_ln("FINANCIAL_DISCLOSURE - Average credit score: %s", mean_credit_score.reveal())
+    print_ln("FINANCIAL_DISCLOSURE - Average annual income: %s", mean_income.reveal())
+    print_ln("FINANCIAL_DISCLOSURE - Average debt-to-income ratio: %s", mean_debt_ratio.reveal())
+    print_ln("FINANCIAL_DISCLOSURE - Overall default rate: %s", overall_default_rate.reveal())
+    print_ln("FINANCIAL_DISCLOSURE - Number of excellent-credit customers: %s", excellent_count.reveal())
+    print_ln("FINANCIAL_DISCLOSURE - Number of good-credit customers: %s", good_count.reveal())
+    print_ln("FINANCIAL_DISCLOSURE - Number of fair-credit customers: %s", fair_count.reveal())
+    print_ln("FINANCIAL_DISCLOSURE - Number of poor-credit customers: %s", poor_count.reveal())
+    print_ln("FINANCIAL_DISCLOSURE - High-risk customer ratio: %s", high_risk_rate.reveal())
+    print_ln("FINANCIAL_DISCLOSURE - Prime customer ratio: %s", premium_rate.reveal())
+    print_ln("=== END_FINANCIAL_DISCLOSURE ===")
+    print_ln("=== MPC program for joint financial risk assessment completed ===")
+
+# Execute main function
+main()

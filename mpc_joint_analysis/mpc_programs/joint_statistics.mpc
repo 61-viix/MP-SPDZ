@@ -1,0 +1,112 @@
+"""
+Simplified joint statistics MPC program – based on the successful pattern of simple_joint_statistics.mpc
+Keep only basic statistical computations and avoid complex function definitions
+"""
+
+from Compiler.types import sint, sfix, cint
+from Compiler.library import print_ln
+
+def main():
+    """Main function: compute simplified joint statistics"""
+    
+    print_ln("=== Starting the joint statistics MPC program ===")
+    
+    # Parameter settings
+    n_parties = 3
+    data_size = 100  # 100 data points per party
+    
+    print_ln("Parameters: %s parties, %s data points per party", n_parties, data_size)
+    
+    # Read input data
+    print_ln("Reading input data from all parties...")
+    
+    # Store all data
+    data_x = []  # X variable data (credit score)
+    data_y = []  # Y variable data (income, hundreds of USD)
+    
+    # Read data from each party
+    for party_id in range(n_parties):
+        print_ln("Reading data for party %s", party_id)
+        
+        # Read X variable data (credit score)
+        for i in range(data_size):
+            x_val = sint.get_input_from(party_id)
+            data_x.append(x_val)
+        
+        # Read Y variable data (income, hundreds of USD)
+        for i in range(data_size):
+            y_raw = sint.get_input_from(party_id)  # Hundreds of USD
+            y_scaled = sfix(y_raw)  # Convert to sfix type
+            data_y.append(y_scaled)
+        
+        print_ln("Party %s data reading completed", party_id)
+    
+    print_ln("All input data reading completed")
+    
+    # Calculate X variable statistics (credit score)
+    print_ln("Calculating X variable statistics...")
+    
+    # Calculate sum of X
+    sum_x = sint(0)
+    for x in data_x:
+        sum_x = sum_x + x
+    
+    # Calculate mean of X
+    total_count = n_parties * data_size
+    mean_x = sum_x / total_count
+    
+    # Calculate Y variable statistics (income)
+    print_ln("Calculating Y variable statistics...")
+    
+    # Calculate sum of Y
+    sum_y = sfix(0)
+    for y in data_y:
+        sum_y = sum_y + y
+    
+    # Calculate mean of Y
+    mean_y_scaled = sum_y / sfix(total_count)
+    
+    # Calculate variance of X
+    print_ln("Calculating X variable variance...")
+    
+    sum_sq_diff_x = sint(0)
+    for x in data_x:
+        diff = x - mean_x
+        sum_sq_diff_x = sum_sq_diff_x + diff * diff
+    
+    variance_x = sum_sq_diff_x / (total_count - 1)
+    
+    # Calculate variance of Y
+    print_ln("Calculating Y variable variance...")
+    
+    sum_sq_diff_y = sfix(0)
+    for y in data_y:
+        diff = y - mean_y_scaled
+        sum_sq_diff_y = sum_sq_diff_y + diff * diff
+    
+    variance_y_scaled = sum_sq_diff_y / sfix(total_count - 1)
+    
+    # Calculate covariance
+    print_ln("Calculating X-Y covariance...")
+    
+    sum_cov = sfix(0)
+    for i in range(len(data_x)):
+        diff_x = sfix(data_x[i]) - sfix(mean_x)
+        diff_y = data_y[i] - mean_y_scaled
+        sum_cov = sum_cov + diff_x * diff_y
+    
+    covariance_scaled = sum_cov / sfix(total_count - 1)
+    
+    # Output results in business disclosure format
+    print_ln("=== BUSINESS_DISCLOSURE ===")
+    print_ln("BUSINESS_DISCLOSURE - Mean X (Credit Score): %s", mean_x.reveal())
+    print_ln("BUSINESS_DISCLOSURE - Mean Y (Income, 100 USD): %s", mean_y_scaled.reveal())
+    print_ln("BUSINESS_DISCLOSURE - Variance X: %s", variance_x.reveal())
+    print_ln("BUSINESS_DISCLOSURE - Variance Y: %s", variance_y_scaled.reveal())
+    print_ln("BUSINESS_DISCLOSURE - Covariance X-Y: %s", covariance_scaled.reveal())
+    print_ln("=== END_BUSINESS_DISCLOSURE ===")
+    
+    print_ln("=== Joint Statistics MPC Program Execution Completed ===")
+
+# Execute main function
+main()
